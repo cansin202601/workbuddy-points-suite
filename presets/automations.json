@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "skill": "workbuddy-points-suite",
+  "author": "利嘉眼睛哥",
+  "copyright": "© 2026 利嘉眼睛哥 · WorkBuddy 自动领取每日积分 · 签到 · 派猫 · 收猫 · 保留所有权利",
+  "note": "预设定时任务：每天 6 个时段（00:00 / 03:00 / 09:00 / 12:00 / 15:00 / 18:00）自动执行「签到 + 收猫 + 派猫」。创建时把 prompt 里的 {{SCRIPT_PATH}} 替换为本机 scripts/workbuddy_points.py 的绝对路径。",
+  "prompt": "自动完成 WorkBuddy 每日积分任务（「Buddy 加油站」签到 + 「派猫猫旅行」收猫/派猫，能签到就签到、有积分领积分、有猫派猫、没猫收猫）。\n\n执行命令（把 {{SCRIPT_PATH}} 替换为本机脚本绝对路径）：\n  python \"{{SCRIPT_PATH}}\" --mode all\n\n要点：\n- 不要传 --token，也不要设置 WORKBUDDY_TOKEN：脚本在 Windows 上会自动从当前登录运行中的 WorkBuddy 客户端进程读取 accessToken（只读内存，不写盘）。\n- 脚本是幂等的：今日已签到返回 already_signed，猫在旅行中返回 skip=traveling，今日已派返回 skip=daily_limit_reached，均属正常，无需重试或补救。\n- 每次运行会自动追加到 ~/.workbuddy/points-suite/history.jsonl，并刷新结果面板 ~/.workbuddy/points-suite/panel.html（脚本输出 JSON 的 panel 字段给出面板路径）。\n- 【必须展示面板】运行结束后立即调用 present_files 打开结果面板，参数用输出 JSON 的 panel 字段（默认 ~/.workbuddy/points-suite/panel.html）。无论签到/收猫/派猫是否成功、即使返回 no_token / client_not_running / token_not_found / token_expired，只要 JSON 有 panel 字段就必须展示；若 panel 字段缺失但 ~/.workbuddy/points-suite/panel.html 存在也要展示；若文件不存在，先运行 python ~/.workbuddy/skills/workbuddy-points-suite/scripts/panel.py 生成后再展示。禁止只跑脚本不调用 present_files。\n- 【必须反馈结果】最终回复用 2~4 行简短中文向用户汇报本次结果：①今日签到（新签成功 / 已签过、连续天数、累计积分）②猫猫旅行（收猫成功 / 已派出 / 旅行中暂无 / 今日已派过）③异常或 token 到期提醒（如有）。示例：「今日积分：签到已签过（连续 72 天，累计 7200）；猫猫：旅行中，暂无可收可派。」不要输出完整 JSON，不要输出明文 token。\n- 若返回 no_token / client_not_running / token_not_found，在最终回复中说明本机 WorkBuddy 客户端未运行或未登录、本次未执行，然后结束；不要重试，也不要尝试其它取 token 方式（但面板仍必须按上面要求展示）。\n- 若 token_days_left 小于 3，或输出 reason=token_expired，在最终回复中提醒用户重新登录 WorkBuddy 客户端。\n- 严禁在输出、日志或任何文件中写入明文 token；不要打印 token（如需展示只能用 --show-token 的脱敏形式）。\n- 若脚本缺失或报路径错误，可改为运行 ~/.workbuddy/skills/workbuddy-points-suite/scripts/workbuddy_points.py；并确认同目录存在 panel.py。\n- 可选：把本次 JSON 摘要记一行到项目日志；但无论是否记录，都必须按上面要求展示面板并反馈结果。",
+  "automations": [
+    {
+      "name": "WorkBuddy 每日积分 00:00",
+      "rrule": "FREQ=DAILY;BYHOUR=0;BYMINUTE=0"
+    },
+    {
+      "name": "WorkBuddy 每日积分 03:00",
+      "rrule": "FREQ=DAILY;BYHOUR=3;BYMINUTE=0"
+    },
+    {
+      "name": "WorkBuddy 每日积分 09:00",
+      "rrule": "FREQ=DAILY;BYHOUR=9;BYMINUTE=0"
+    },
+    {
+      "name": "WorkBuddy 每日积分 12:00",
+      "rrule": "FREQ=DAILY;BYHOUR=12;BYMINUTE=0"
+    },
+    {
+      "name": "WorkBuddy 每日积分 15:00",
+      "rrule": "FREQ=DAILY;BYHOUR=15;BYMINUTE=0"
+    },
+    {
+      "name": "WorkBuddy 每日积分 18:00",
+      "rrule": "FREQ=DAILY;BYHOUR=18;BYMINUTE=0"
+    }
+  ]
+}
